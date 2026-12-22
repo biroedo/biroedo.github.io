@@ -794,6 +794,7 @@ function renderNotice(){
 }
 // 수정 이력: 공지마다 최근 것부터 (누른 줄은 펼쳐서 전체 보기)
 function logHtml(nid){
+  if(!(REGPW && REG.g)) return '';   // 수정 이력은 문주·운영진(비밀번호로 들어온 사람)에게만
   const list = NLOG.filter(x=>x.nid===nid);
   if(!list.length) return '';
   return `<details class="nlog"><summary>수정 이력 ${list.length}건</summary><ol>${list.map(x=>{ const g=(x.byg&&GC[x.byg])||null;
