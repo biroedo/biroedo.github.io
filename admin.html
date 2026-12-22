@@ -98,7 +98,7 @@ body{background:radial-gradient(1200px 600px at 50% -200px,#121a3e,transparent),
 
 .vault{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--soft);border:1px dashed #2c3866}
 .pwbox{font:700 20px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;background:var(--card);border-radius:10px;padding:8px 10px;user-select:all;overflow-wrap:anywhere}
-.lk{display:grid;grid-template-columns:52px 120px 140px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px;border-radius:12px;background:var(--soft)}
+.lk{display:grid;grid-template-columns:52px 140px 130px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px;border-radius:12px;background:var(--soft)}
 .lk .ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;overflow:hidden;cursor:pointer;position:relative;border:0;padding:0}
 .lk .ico img{width:100%;height:100%;object-fit:cover}
 .lk .ico svg{width:20px;height:20px}
@@ -150,7 +150,7 @@ body{background:radial-gradient(1200px 600px at 50% -200px,#121a3e,transparent),
   </div>
   <div class="card">
     <h2>📌 연합 채널 바로가기</h2>
-    <p class="hint">디스코드·오픈채팅 주소를 넣으면 연합 페이지에 바로가기 버튼이 생겨요. PC는 맨 위 오른쪽, 폰은 오른쪽 아래에 따라다니는 동그란 버튼으로 보여요. 아이콘 그림을 올리면 그 그림을 쓰고, 안 올리면 기본 아이콘을 써요. 최대 6개.</p>
+    <p class="hint">디스코드·오픈채팅(공지방·소통방) 주소를 넣으면 연합 페이지에 바로가기 버튼이 생겨요. PC는 맨 위 오른쪽, 폰은 오른쪽 아래에 따라다니는 동그란 버튼으로 보여요. 아이콘 그림을 올리면 그 그림을 쓰고, 안 올리면 기본 아이콘을 써요. 최대 6개.</p>
     <div id="lkList" style="display:grid;gap:8px;margin-top:10px"></div>
     <div class="row" style="margin-top:10px"><button class="btn sm" id="lkAdd">+ 바로가기 추가</button><span class="small" id="lkMsg" style="margin-right:auto"></span><button class="btn sm pri" id="lkSave">바로가기 저장</button></div>
   </div>
@@ -317,17 +317,18 @@ $('vImpGo').addEventListener('click', async ()=>{ const v=$('vImpText').value.re
 });
 
 /* ---------- 📌 연합 채널 바로가기 ---------- */
-const CHK = {discord:{bg:'#5865F2',fg:'#fff',name:'디스코드'}, kakao:{bg:'#FEE500',fg:'#191919',name:'오픈채팅'}, link:{bg:'#4fb6ff',fg:'#03162a',name:'바로가기'}};
+const CHK = {discord:{bg:'#5865F2',fg:'#fff',name:'디스코드',label:'디스코드'}, kakao:{bg:'#FEE500',fg:'#191919',name:'소통방',label:'오픈채팅 · 소통'}, kakaoNotice:{bg:'#FEE500',fg:'#191919',name:'공지방',label:'오픈채팅 · 공지'}, link:{bg:'#4fb6ff',fg:'#03162a',name:'바로가기',label:'기타 링크'}};
 const CHSVG = {
   discord:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
-  kakao:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.6 21l4-2.5c.8.1 1.6.2 2.4.2 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>',
+  kakao:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 3C5.6 3 2 5.9 2 9.5c0 2.2 1.4 4.1 3.6 5.3L5 18l3.2-2c.6.1 1.2.1 1.8.1 4.4 0 8-2.9 8-6.5S14.4 3 10 3z"/><path d="M20.4 10.4c1 1 1.6 2.3 1.6 3.7 0 1.8-1.1 3.4-2.9 4.4l.5 2.5-2.7-1.6c-.5.1-1 .1-1.5.1-2 0-3.8-.7-5-1.8 4.5-.3 8.3-3.1 10-7.3z" opacity=".7"/></svg>',
+  kakaoNotice:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4a1 1 0 0 0 1 1h2.2l1.3 4.7a1 1 0 0 0 1 .8h1.4a.8.8 0 0 0 .8-1L9.5 15h.6l7.9 4.3V4.7L10.1 9H4a1 1 0 0 0-1 1z"/><path d="M20 9.3a3.2 3.2 0 0 1 0 5.4z"/></svg>',
   link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'};
 let LK=[], LK_LOADED=false;
 function renderLinks(){
   $('lkList').innerHTML = LK.length ? LK.map((x,i)=>{ const k=CHK[x.kind]?x.kind:'link';
     return `<div class="lk" data-i="${i}">
       <label class="ico" style="background:${CHK[k].bg};color:${CHK[k].fg}" title="아이콘 그림 올리기">${x.icon?`<img src="${x.icon}" alt="">`:CHSVG[k]}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-f="icon" hidden></label>
-      <select data-f="kind" aria-label="종류">${Object.entries(CHK).map(([v,o])=>`<option value="${v}" ${v===k?'selected':''}>${o.name}</option>`).join('')}</select>
+      <select data-f="kind" aria-label="종류">${Object.entries(CHK).map(([v,o])=>`<option value="${v}" ${v===k?'selected':''}>${o.label}</option>`).join('')}</select>
       <input type="text" data-f="name" maxlength="20" value="${esc(x.name||'')}" placeholder="버튼 이름" aria-label="버튼 이름">
       <input type="url" class="url" data-f="url" maxlength="300" value="${esc(x.url||'')}" placeholder="https://..." aria-label="주소">
       <div class="acts">${x.icon?'<button class="btn sm" data-a="noicon" title="기본 아이콘으로">기본 아이콘</button>':''}<button class="btn sm" data-a="up" ${i?'':'disabled'} aria-label="위로">↑</button><button class="btn sm danger" data-a="del">삭제</button></div></div>`; }).join('')
@@ -335,7 +336,7 @@ function renderLinks(){
   $('lkAdd').disabled = LK.length>=6;
 }
 const lkIdx = el => +el.closest('.lk').dataset.i;
-$('lkAdd').addEventListener('click', ()=>{ if(LK.length>=6) return; const used=new Set(LK.map(x=>x.kind)); const kind=!used.has('discord')?'discord':!used.has('kakao')?'kakao':'link'; LK.push({kind, name:CHK[kind].name, url:'', icon:''}); renderLinks(); });
+$('lkAdd').addEventListener('click', ()=>{ if(LK.length>=6) return; const used=new Set(LK.map(x=>x.kind)); const kind=!used.has('discord')?'discord':!used.has('kakaoNotice')?'kakaoNotice':!used.has('kakao')?'kakao':'link'; LK.push({kind, name:CHK[kind].name, url:'', icon:''}); renderLinks(); });
 $('lkList').addEventListener('input', e=>{ const f=e.target.dataset.f; if(!f||f==='icon') return; const i=lkIdx(e.target); LK[i][f]=e.target.value; if(f==='kind'){ if(!LK[i].name || Object.values(CHK).some(o=>o.name===LK[i].name)) LK[i].name=CHK[e.target.value].name; renderLinks(); } });
 $('lkList').addEventListener('change', e=>{ if(e.target.dataset.f!=='icon') return; const i=lkIdx(e.target), file=e.target.files&&e.target.files[0]; if(!file) return;
   const img=new Image(), url=URL.createObjectURL(file);
