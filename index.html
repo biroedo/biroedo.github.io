@@ -424,7 +424,7 @@ body:not([data-v="notice"]) .hero .scene{left:0;width:100%;transform:none;-webki
   <div id="myCard"></div>
   <div class="card" id="applyCard">
     <h2>문파 이동 신청</h2>
-    <p class="hint">지금 있는 문파에서 다른 문파로 옮기고 싶을 때 신청하세요. 관리자#양만두가 확인하고 처리해요.</p>
+    <p class="hint">지금 있는 문파에서 다른 문파로 옮기고 싶을 때 신청하세요. 비뢰도 운영진이 확인하고 처리해요.</p>
     <div class="step"><b>1</b>지금 내 문파</div>
     <div class="gsel" id="apFrom"></div>
     <div class="step"><b>2</b>내 닉네임</div>
@@ -460,7 +460,7 @@ body:not([data-v="notice"]) .hero .scene{left:0;width:100%;transform:none;-webki
   <div id="finView"></div>
 </section>
 
-<footer class="sitefoot">© 2026 비뢰도 연합 · 운영 <a href="admin.html">관리자#양만두</a> · 2026.12.23 개설</footer>
+<footer class="sitefoot">© 2026 비뢰도 연합 · 페이지만* 운영 <a href="admin.html">관리자#양만두</a> · 2026.12.23 개설</footer>
 </div>
 <nav class="fab" id="fab" aria-label="연합 채널"></nav>
 <div class="toast" id="toast" role="status"></div>
@@ -940,7 +940,7 @@ function card(x, opt){
 }
 function renderMy(){
   const mine = LS.get(MYKEY, []), list = MOVES.filter(x=>mine.includes(x.id) && x.owner===uid);
-  $('myCard').innerHTML = list.length ? `<div class="card done-card"><h3>✅ 이동 신청이 접수됐어요</h3><p class="hint" style="margin-bottom:12px">관리자#양만두가 확인하면 상태가 바뀌어요. ③ 이동 현황에서도 볼 수 있어요.</p><div class="mcards">${list.map(x=>card(x,{mine:true})).join('')}</div></div>` : '';
+  $('myCard').innerHTML = list.length ? `<div class="card done-card"><h3>✅ 이동 신청이 접수됐어요</h3><p class="hint" style="margin-bottom:12px">비뢰도 운영진이 확인하면 상태가 바뀌어요. ③ 이동 현황에서도 볼 수 있어요.</p><div class="mcards">${list.map(x=>card(x,{mine:true})).join('')}</div></div>` : '';
 }
 document.addEventListener('click', async e=>{
   const b = e.target.closest('[data-cancel]'); if(!b) return;
