@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>비뢰도 · 관리자</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=East+Sea+Dokdo&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
 :root{
   --bg:#080b1a;--card:#10152b;--ink:#e8edff;--mut:#98a2c4;--line:#232b4a;--soft:#18203d;
@@ -89,14 +89,16 @@ body{background:radial-gradient(1200px 600px at 50% -200px,#121a3e,transparent),
 .logo b,.hero h1{font-family:"East Sea Dokdo","Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:.02em}
 .logo b{font-size:34px;line-height:1;padding:2px 4px 0 0}
 
-/* 제목 글씨: 날쌘돌이체(캘리폰트, 눈누 상업용 무료) */
-@font-face{font-family:'Nalssaendori';src:url('CallifontSharpie-Bold.woff2') format('woff2');font-weight:400;font-display:swap}
 .logo b,.hero h1{font-family:'Nalssaendori',"East Sea Dokdo","Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:0}
 .logo b{font-size:28px}
+
+/* 제목: 문파 그림에서 따온 글씨 이미지 */
+.logo .tlogo{height:34px;width:auto;display:block;filter:drop-shadow(0 0 6px rgba(79,182,255,.45))}
+.logo .tlogo{height:38px}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="in"><div class="logo"><svg class="emb" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6f3ff"/><stop offset="1" stop-color="#3d8bff"/></linearGradient></defs><circle cx="20" cy="20" r="18" fill="#0d1a3a" stroke="url(#eg)" stroke-width="2.5"/><path d="M23 6 11 22h8l-3 12 13-17h-8z" fill="url(#eg)"/></svg><b>비뢰도</b><span>관리자</span></div><a class="back" href="./">← 연합 페이지</a></div></div>
+<div class="topbar"><div class="in"><div class="logo"><img class="tlogo" src="title-logo.png" alt="비뢰도" width="291" height="80"><span>관리자</span></div><a class="back" href="./">← 연합 페이지</a></div></div>
 <div class="wrap">
 
 <div class="card" id="login">
