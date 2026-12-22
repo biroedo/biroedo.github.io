@@ -279,10 +279,53 @@ body:not([data-v="notice"]) .hero .over,body:not([data-v="notice"]) .hero::after
 .hero .scene{object-position:center 45%}
 @media (max-width:700px){.hero .over{margin-top:-46px}.hero .scene{object-position:center 42%}.hero h1{margin:0}.hero h1 .htitle{height:92px;max-width:100%;object-fit:contain}}
 .logo .tlogo{height:38px}
+
+.pwgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.pwgrid label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--mut)}
+@media (max-width:640px){.pwgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* 하단 문구 */
+.sitefoot{margin:36px 0 0;padding:18px 0 4px;border-top:1px solid var(--line);text-align:center;font-size:12px;color:var(--mut);letter-spacing:.02em}
+.sitefoot a{color:var(--mut);text-decoration:none;font-weight:700}
+.sitefoot a:hover{color:var(--gold2)}
+/* 채널 바로가기: PC는 맨 위 오른쪽, 폰은 오른쪽 아래에 떠 있는 동그란 버튼 */
+.chan{margin-left:auto;display:flex;gap:8px;align-items:center}
+.chan a{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px 0 6px;border-radius:99px;font-size:13px;font-weight:700;text-decoration:none;background:var(--cb);color:var(--cf);box-shadow:0 2px 10px rgba(0,0,0,.3);transition:transform .15s,filter .15s}
+.chan a:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.chan .ci{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;overflow:hidden;flex:none;background:rgba(0,0,0,.12)}
+.chan .ci img{width:100%;height:100%;object-fit:cover}
+.chan .ci svg,.fab .ci svg{width:16px;height:16px}
+.fab{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;display:none;flex-direction:column;gap:10px}
+.fab a{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--cb);color:var(--cf);box-shadow:0 4px 16px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.08);text-decoration:none;overflow:hidden}
+.fab .ci{width:100%;height:100%;display:grid;place-items:center}
+.fab .ci img{width:100%;height:100%;object-fit:cover}
+.fab .ci svg{width:22px;height:22px}
+@media (max-width:700px){.chan{display:none!important}.fab{display:flex}.fab:empty{display:none}.sitefoot{padding-bottom:calc(var(--fabpad,0px))}}
+
+/* ===== 배너 크기 다시 맞춤 (넓은 PC 화면에서 위 글씨가 잘리지 않게) ===== */
+@media (min-width:701px){
+ .hero{height:clamp(400px,56.28vw,max(400px,min(82vh,760px)))}
+ .hero .scene{object-position:center 8%}
+}
+/* 공지 말고 다른 탭: 어둡게 깐 그림 위 가운데에 비뢰도 글씨 */
+body:not([data-v="notice"]) .hero{height:150px;aspect-ratio:auto;min-height:0;max-height:none}
+body:not([data-v="notice"]) .hero .scene{object-position:center 60%;filter:brightness(.5) saturate(1.1)}
+body:not([data-v="notice"]) .hero .over{display:flex!important;position:absolute;inset:0;height:auto;margin:0;padding:0;justify-content:center;align-items:center;text-align:center}
+body:not([data-v="notice"]) .hero .over>*{display:none}
+body:not([data-v="notice"]) .hero .over>h1{display:block;margin:0}
+body:not([data-v="notice"]) .hero h1 .htitle{height:100px}
+@media (max-width:700px){
+ body:not([data-v="notice"]) .hero{height:auto}
+ body:not([data-v="notice"]) .hero .scene{height:104px}
+ body:not([data-v="notice"]) .hero .over{bottom:auto;height:104px}
+ body:not([data-v="notice"]) .hero h1 .htitle{height:64px;max-width:90%}
+}
+nav.fab,nav.chan{top:auto;background:none;padding:0;margin-bottom:0}
+nav.chan{position:static}
 </style>
 </head>
 <body data-v="notice">
-<div class="topbar"><div class="in"><a class="logo" href="#notice"><img class="tlogo" src="title-logo.png" alt="비뢰도" width="291" height="80"></a><span class="sub">비뢰도 · 비뢰검 · 비호 · 피뢰도</span></div></div>
+<div class="topbar"><div class="in"><a class="logo" href="#notice"><img class="tlogo" src="title-logo.png" alt="비뢰도" width="291" height="80"></a><span class="sub" id="topSub">비뢰도 · 비뢰검 · 비호 · 피뢰도</span><nav class="chan" id="chanTop" aria-label="연합 채널" hidden></nav></div></div>
 <header class="hero"><picture><source media="(max-width:700px)" srcset="hero-m.jpg"><img class="scene" src="hero.jpg" alt="" width="1672" height="941" fetchpriority="high"></picture>
 <div class="eaves" aria-hidden="true"></div>
   <div class="over"><p class="kick">도깨비의 세계 · 비뢰 문파 연합</p><h1><img class="htitle" src="title-hero.png" alt="비뢰도" width="872" height="240"></h1><p id="gdesc"></p><div class="guilds" id="gchips"></div></div>
@@ -300,7 +343,7 @@ body:not([data-v="notice"]) .hero .over,body:not([data-v="notice"]) .hero::after
 <section class="view" id="v-reg">
   <div class="card gate" id="regGate">
     <h2>🔒 문주 확인</h2>
-    <p class="hint">문파원 등록은 문주만 할 수 있어요. 연합 관리자에게 받은 문파 비밀번호를 넣어 주세요. <span id="gateSess"></span></p>
+    <p class="hint">문파원 등록은 문주만 할 수 있어요. 관리자#양만두에게 받은 문파 비밀번호를 넣어 주세요. <span id="gateSess"></span></p>
     <div class="row" style="margin-top:14px"><input type="password" id="gatePw" placeholder="문파 비밀번호" autocomplete="off" aria-label="문파 비밀번호"><button class="btn pri" id="gateGo" style="flex:0 0 auto">들어가기</button></div>
     <p class="msg" id="gateMsg" style="margin:8px 0 0;font-size:13px"></p>
   </div>
@@ -330,6 +373,16 @@ body:not([data-v="notice"]) .hero .over,body:not([data-v="notice"]) .hero::after
       <div class="foot"><span class="msg" id="regMsg"></span><button class="btn pri" id="regUp">명단 올리기</button></div>
     </div>
   </div>
+  <div class="card" id="pwCard">
+    <h2>우리 문파 비밀번호 바꾸기</h2>
+    <p class="hint">바꾸면 예전 비밀번호로는 못 들어와요. 우리 문파 운영진에게 새 비밀번호를 꼭 알려 주세요. <span id="pwInfo"></span></p>
+    <div class="pwgrid">
+      <label>지금 비밀번호<input type="password" id="pwOld" maxlength="20" autocomplete="current-password"></label>
+      <label>새 비밀번호 (4~20자)<input type="password" id="pwNew" maxlength="20" autocomplete="new-password"></label>
+      <label>새 비밀번호 한 번 더<input type="password" id="pwNew2" maxlength="20" autocomplete="new-password"></label>
+    </div>
+    <div class="foot"><span class="msg" id="pwMsg"></span><label class="hint" style="display:flex;align-items:center;gap:6px;margin-right:4px"><input type="checkbox" id="pwShow" style="width:auto;min-height:0"> 보이기</label><button class="btn pri" id="pwGo">비밀번호 바꾸기</button></div>
+  </div>
   </div>
 </section>
 
@@ -354,7 +407,7 @@ body:not([data-v="notice"]) .hero .over,body:not([data-v="notice"]) .hero::after
   <div id="myCard"></div>
   <div class="card" id="applyCard">
     <h2>문파 이동 신청</h2>
-    <p class="hint">지금 있는 문파에서 다른 문파로 옮기고 싶을 때 신청하세요. 연합 관리자가 확인하고 처리해요.</p>
+    <p class="hint">지금 있는 문파에서 다른 문파로 옮기고 싶을 때 신청하세요. 관리자#양만두가 확인하고 처리해요.</p>
     <div class="step"><b>1</b>지금 내 문파</div>
     <div class="gsel" id="apFrom"></div>
     <div class="step"><b>2</b>내 닉네임</div>
@@ -390,8 +443,9 @@ body:not([data-v="notice"]) .hero .over,body:not([data-v="notice"]) .hero::after
   <div id="finView"></div>
 </section>
 
-<p class="admin-link"><a href="admin.html">연합 관리자 페이지</a></p>
+<footer class="sitefoot">© 2026 비뢰도 연합 · 운영 <a href="admin.html">관리자#양만두</a> · 2026.12.23 개설</footer>
 </div>
+<nav class="fab" id="fab" aria-label="연합 채널"></nav>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -458,6 +512,9 @@ db.collection('allyCfg').doc('main').onSnapshot(s=>{ CFG = Object.assign({sessio
   else if(t && t.until>Date.now() && !REGPW){ REGPW=t.pw; REG.g=t.g; $('regGate').hidden=true; $('regBody').hidden=false; sessTick(); renderAll(); }
 }, e=>console.warn(e));
 subRosters();
+db.collection('allyLinks').doc('main').onSnapshot(s=>{ LINKS = s.exists && Array.isArray(s.data().items) ? s.data().items : []; renderChannels(); }, e=>console.warn(e));
+db.collection('allyPub').doc('main').onSnapshot(s=>{ PUBKEY = s.exists ? (s.data().spki||null) : null; }, e=>console.warn(e));
+db.collection('allyKeyInfo').onSnapshot(s=>{ KEYINFO={}; s.docs.forEach(d=>KEYINFO[d.id]=d.data()); renderPwInfo(); }, e=>console.warn(e));
 db.collection('allyNotice').onSnapshot(s=>{ NOTICE={}; s.docs.forEach(d=>NOTICE[d.id]=d.data()); renderNotice(); }, e=>console.warn(e));
 db.collection('allyNoticeLog').orderBy('at','desc').limit(200).onSnapshot(s=>{ NLOG=s.docs.map(d=>d.data()); renderNotice(); }, e=>console.warn(e));
 db.collection('allyFinal').doc('main').onSnapshot(s=>{ FINAL = s.exists ? s.data() : null; renderQueues(); renderApply(); renderFinal(); }, e=>console.warn(e));
@@ -466,13 +523,70 @@ db.collection('allyMove').onSnapshot(s=>{ MOVES = s.docs.map(d=>Object.assign({i
 const staffOf = g => new Set((ROSTER[g] && Array.isArray(ROSTER[g].staff)) ? ROSTER[g].staff : []);
 const namesOf = g => (ROSTER[g] && Array.isArray(ROSTER[g].names)) ? ROSTER[g].names : [];
 
+
+
+/* ---------- 연합 채널 바로가기 (관리자 페이지에서 등록) ---------- */
+const CH_DEF = {discord:{bg:'#5865F2',fg:'#fff'}, kakao:{bg:'#FEE500',fg:'#191919'}, link:{bg:'#4fb6ff',fg:'#03162a'}};
+const CH_SVG = {
+  discord:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
+  kakao:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.6 21l4-2.5c.8.1 1.6.2 2.4.2 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'};
+let LINKS=[];
+function chItems(){ return (LINKS||[]).filter(x=>x && /^https?:\/\//i.test(String(x.url||''))).slice(0,6).map(x=>{ const k=CH_DEF[x.kind]?x.kind:'link';
+  const img = /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(String(x.icon||'')) ? `<img src="${x.icon}" alt="">` : CH_SVG[k];
+  return {name:String(x.name||'바로가기').slice(0,20), url:String(x.url), st:`--cb:${CH_DEF[k].bg};--cf:${CH_DEF[k].fg}`, ic:`<span class="ci">${img}</span>`}; }); }
+function renderChannels(){ const L=chItems();
+  $('chanTop').innerHTML = L.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" style="${x.st}">${x.ic}<span>${esc(x.name)}</span></a>`).join('');
+  $('chanTop').hidden = !L.length; $('topSub').hidden = !!L.length;
+  $('fab').innerHTML = L.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" style="${x.st}" aria-label="${esc(x.name)} 바로가기" title="${esc(x.name)}">${x.ic}</a>`).join('');
+  document.body.style.setProperty('--fabpad', L.length ? (L.length*60+20)+'px' : '0px'); }
+
+/* ---------- 문주가 바꾼 비밀번호를 관리자만 볼 수 있게 잠그기 (관리자 공개 열쇠, RSA-OAEP) ---------- */
+let PUBKEY=null;
+async function sealForAdmin(text){
+  if(!PUBKEY || !window.crypto || !crypto.subtle) return '';
+  try{ const raw=Uint8Array.from(atob(PUBKEY), c=>c.charCodeAt(0));
+    const k=await crypto.subtle.importKey('spki', raw, {name:'RSA-OAEP', hash:'SHA-256'}, false, ['encrypt']);
+    const ct=await crypto.subtle.encrypt({name:'RSA-OAEP'}, k, new TextEncoder().encode(text));
+    return btoa(String.fromCharCode(...new Uint8Array(ct))); }catch(e){ console.warn(e); return ''; }
+}
+const ADMIN_NAME='관리자#양만두';
+const whoName = v => String(v||'').replace(/^(연합 )?관리자(?!#)/, ADMIN_NAME);
+/* ---------- 문주: 우리 문파 비밀번호 바꾸기 ---------- */
+let KEYINFO={};
+function renderPwInfo(){ const el=$('pwInfo'); if(!el) return; const k=REG.g&&KEYINFO[REG.g]; el.textContent = k&&k.at ? `(마지막 변경: ${fmtT(k.at)} · ${whoName(k.by)})` : ''; }
+$('pwShow').addEventListener('change', e=>['pwOld','pwNew','pwNew2'].forEach(id=>$(id).type=e.target.checked?'text':'password'));
+$('pwGo').addEventListener('click', async ()=>{
+  const m=$('pwMsg'), o=$('pwOld').value.trim(), n=$('pwNew').value.trim(), n2=$('pwNew2').value.trim();
+  const err=t=>{ m.textContent=t; m.className='msg err'; };
+  if(!REG.g) return err('먼저 비밀번호로 들어와 주세요');
+  if(!o) return err('지금 비밀번호를 넣어 주세요');
+  if(n.length<4||n.length>20) return err('새 비밀번호는 4~20자로 해 주세요');
+  if(n!==n2) return err('새 비밀번호 두 개가 서로 달라요');
+  if(n===o) return err('지금 비밀번호와 같아요');
+  const b=$('pwGo'); b.disabled=true; m.textContent='바꾸는 중…'; m.className='msg';
+  try{
+    await (ready||Promise.resolve());
+    // 다른 문파와 같은 비밀번호면 로그인할 때 헷갈리니 막음
+    for(const g of G){ if(g.id===REG.g) continue; try{ await db.collection('allyAuth').doc(g.id).set({pw:n, at:firebase.firestore.FieldValue.serverTimestamp()}); b.disabled=false; return err('쓸 수 없는 비밀번호예요. 다른 걸로 해 주세요'); }catch(e){} }
+    const box = await sealForAdmin(JSON.stringify({g:REG.g, pw:n, t:Date.now()}));
+    const T=firebase.firestore.FieldValue.serverTimestamp(), bt=db.batch();
+    bt.set(db.collection('allyAuth').doc(REG.g), {pw:o, at:T});
+    bt.set(db.collection('allyKeys').doc(REG.g), {pw:n, at:T});
+    bt.set(db.collection('allyKeyInfo').doc(REG.g), Object.assign({at:T, by:`${nm(REG.g)} 문주·운영진`, byg:REG.g}, box?{box}:{}));
+    await bt.commit();
+    REGPW=n; sessSave(); ['pwOld','pwNew','pwNew2'].forEach(id=>$(id).value='');
+    m.textContent='바꿨어요. 운영진에게 새 비밀번호를 알려 주세요.'; m.className='msg okc'; toast(`${nm(REG.g)} 비밀번호를 바꿨어요`);
+  }catch(e){ console.warn(e); err('지금 비밀번호가 맞지 않거나, 서버 규칙이 아직 예전 버전이에요'); }
+  b.disabled=false;
+});
 /* ---------- ① 문파원 등록 ---------- */
 let REG = {g:null, names:[], staff:new Set()};
 function renderRoster(){
   $('rostSum').innerHTML = G.map(g=>{ const r=ROSTER[g.id]; return `<div style="${gs(g.id)}"><b>${esc(g.name)}</b><strong>${namesOf(g.id).length}<small style="font-size:14px">명</small></strong><span>${namesOf(g.id).length?`운영진 ${namesOf(g.id).filter(n=>staffOf(g.id).has(n)).length} · 문파원 ${namesOf(g.id).filter(n=>!staffOf(g.id).has(n)).length}<br>`:''}${r&&r.updated?`${fmtT(r.updated)} 올림`:'아직 명단이 없어요'}</span></div>`; }).join('');
   $('regLoad').hidden = !(REG.g && namesOf(REG.g).length);
   $('regG').innerHTML = G.map(g=>`<button style="${gs(g.id)}" data-g="${g.id}" aria-pressed="${REG.g===g.id}" ${REG.g===g.id?'':'disabled'}><b>${esc(g.name)}</b><span>${REG.g===g.id?'내 문파 · ':''}지금 ${namesOf(g.id).length}명</span></button>`).join('');
-  $('regWho').textContent = REG.g ? `· ${nm(REG.g)} 문주` : '';
+  $('regWho').textContent = REG.g ? `· ${nm(REG.g)} 문주` : ''; renderPwInfo();
   if(REG.names.length) regDiff();
 }
 // 문주 확인: 비밀번호로 세 문파를 차례로 확인해서 맞는 문파만 열어 줌 (비밀번호는 이 화면에 있는 동안만 기억)
@@ -500,7 +614,7 @@ async function unlockReg(){
   $('gateGo').disabled=true; m.textContent='확인하는 중…'; m.className='msg';
   const hit = await leaderLogin(pw);
   $('gateGo').disabled=false;
-  if(!hit){ m.textContent='비밀번호가 맞지 않아요. 연합 관리자에게 받은 비밀번호를 확인해 주세요.'; m.className='msg err'; return; }
+  if(!hit){ m.textContent='비밀번호가 맞지 않아요. 관리자#양만두에게 받은 비밀번호를 확인해 주세요.'; m.className='msg err'; return; }
   $('gatePw').value='';
 }
 $('gateGo').addEventListener('click', unlockReg);
@@ -580,7 +694,7 @@ let QF='all';
 function byChip(x){
   if(!x.by || x.status==='wait') return '';
   const g = (x.byg && GC[x.byg]) || G.find(k=>String(x.by).startsWith(k.name)), act = {ok:'승인', no:'반려', done:'이동 완료'}[x.status]||'';
-  const who = g ? g.name : (String(x.by).includes('관리자') ? '연합 관리자' : String(x.by));
+  const who = g ? g.name : (String(x.by).includes('관리자') ? ADMIN_NAME : String(x.by));
   const t = x.updated ? ' · '+fmtT(x.updated) : '';
   return `<div class="byc" style="${g?gs(g.id):''}">${x.status==='no'?'✕':'✓'} ${esc(who)} ${act}${t}</div>`;
 }
@@ -590,7 +704,7 @@ function renderQueues(){
   const cap = capOf(), me = REGPW ? REG.g : null;
   const wait = MOVES.filter(x=>x.status==='wait').length, ok = MOVES.filter(x=>x.status==='ok').length;
   $('finArea').innerHTML = isClosed()
-    ? `<div class="closedbar">🔒 이동이 확정됐어요 · ${esc(FINAL.by||'')} · ${fmtT(FINAL.at)} · 결과는 <a href="#final">④ 최종 결과</a></div>`
+    ? `<div class="closedbar">🔒 이동이 확정됐어요 · ${esc(whoName(FINAL.by))} · ${fmtT(FINAL.at)} · 결과는 <a href="#final">④ 최종 결과</a></div>`
     : me ? `<div class="finbox"><p>신청을 다 정리했으면 <b>이동 확정</b>을 눌러 주세요. 승인된 <b>${ok}</b>명이 최종 결과로 확정되고, 새 신청과 승인·반려가 멈춰요.${wait?` <span style="color:var(--no)">아직 대기 ${wait}건이 남아 있어요 (확정하면 이번 이동에서 빠져요).</span>`:''}</p><button class="btn fin" id="finBtn">✅ 이동 확정</button></div>` : '';
   $('capTxt').textContent = cap;
   $('ldWho').innerHTML = me ? `🔓 <b>${esc(nm(me))}</b> 문주·운영진으로 들어와 있어요 · 모든 문파 신청을 승인·반려할 수 있어요 (처리한 문파가 기록돼요)` : '문주·운영진은 ① 문파원 등록에서 비밀번호로 들어오면 여기서 신청을 승인·반려할 수 있어요.';
@@ -649,7 +763,7 @@ let NOTICE = {}, NEDIT = false, NLOG = [], NALLED = false;
 function renderNotice(){
   const a = NOTICE['_ally'];
   $('nAll').textContent = a && a.text ? a.text : '아직 연합 공지가 없어요.'; $('nAll').className = 'ntext' + (a && a.text ? '' : ' empty');
-  $('nAllT').textContent = a && a.updated ? `${fmtT(a.updated)}${a.by?' · '+a.by:''}` : '';
+  $('nAllT').textContent = a && a.updated ? `${fmtT(a.updated)}${a.by?' · '+whoName(a.by):''}` : '';
   const me = REGPW ? REG.g : null;
   $('nAllEd').hidden = !me || NALLED; $('nAll').hidden = NALLED; $('nAllBox').hidden = !NALLED;
   $('nAllLog').innerHTML = logHtml('_ally');
@@ -665,7 +779,7 @@ function logHtml(nid){
   const list = NLOG.filter(x=>x.nid===nid);
   if(!list.length) return '';
   return `<details class="nlog"><summary>수정 이력 ${list.length}건</summary><ol>${list.map(x=>{ const g=(x.byg&&GC[x.byg])||null;
-    return `<li data-nl><b style="color:${g?g.c:'var(--ink)'}">${esc(x.by||'')}</b><span>${fmtT(x.at)}</span><div>${x.text?esc(x.text):'(공지를 비움)'}</div></li>`; }).join('')}</ol></details>`;
+    return `<li data-nl><b style="color:${g?g.c:'var(--ink)'}">${esc(whoName(x.by))}</b><span>${fmtT(x.at)}</span><div>${x.text?esc(x.text):'(공지를 비움)'}</div></li>`; }).join('')}</ol></details>`;
 }
 document.addEventListener('click', e=>{ const li=e.target.closest('[data-nl]'); if(li) li.classList.toggle('open'); });
 document.addEventListener('input', e=>{ if(e.target.id==='nAllText'){ $('nAllCnt').textContent=`${e.target.value.length}/2000`; } });
@@ -725,7 +839,7 @@ function renderFinal(){
     : '<tr><td colspan="5" class="hint" style="text-align:center;padding:14px">없어요</td></tr>';
   const newIn = g => new Set((f.moves||[]).filter(x=>x.to===g).map(x=>x.name));
   $('finView').innerHTML = `
-    ${fin ? `<div class="fhead"><h2>🎉 문파 이동 최종 결과</h2><p>${fmtT(f.at)} · ${esc(f.by||'')} 확정 · 이동 ${f.moves.length}명${f.applied?' · 명단 반영 완료':''}</p></div>`
+    ${fin ? `<div class="fhead"><h2>🎉 문파 이동 최종 결과</h2><p>${fmtT(f.at)} · ${esc(whoName(f.by))} 확정 · 이동 ${f.moves.length}명${f.applied?' · 명단 반영 완료':''}</p></div>`
           : `<div class="preview">👀 아직 확정 전이에요 · 지금 승인된 신청으로 계산한 <u>예상 결과</u>예요. 문주·운영진이 ③ 신청 현황에서 "이동 확정"을 누르면 고정돼요.</div>`}
     <div class="fgrid">${G.map(g=>{ const c=(f.counts||{})[g.id]||{before:0,after:0,in:0,out:0}, nm=((f.names||{})[g.id]||[]), ni=newIn(g.id), sf=staffOf(g.id);
       return `<div style="${gs(g.id)}"><b>${esc(g.name)}</b><div class="cnt">${c.before} → ${c.after}<small> / ${cap}명</small></div>
@@ -808,7 +922,7 @@ function card(x, opt){
 }
 function renderMy(){
   const mine = LS.get(MYKEY, []), list = MOVES.filter(x=>mine.includes(x.id) && x.owner===uid);
-  $('myCard').innerHTML = list.length ? `<div class="card done-card"><h3>✅ 이동 신청이 접수됐어요</h3><p class="hint" style="margin-bottom:12px">연합 관리자가 확인하면 상태가 바뀌어요. ③ 이동 현황에서도 볼 수 있어요.</p><div class="mcards">${list.map(x=>card(x,{mine:true})).join('')}</div></div>` : '';
+  $('myCard').innerHTML = list.length ? `<div class="card done-card"><h3>✅ 이동 신청이 접수됐어요</h3><p class="hint" style="margin-bottom:12px">관리자#양만두가 확인하면 상태가 바뀌어요. ③ 이동 현황에서도 볼 수 있어요.</p><div class="mcards">${list.map(x=>card(x,{mine:true})).join('')}</div></div>` : '';
 }
 document.addEventListener('click', async e=>{
   const b = e.target.closest('[data-cancel]'); if(!b) return;

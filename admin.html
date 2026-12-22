@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>비뢰도 · 관리자</title>
+<title>비뢰도 · 관리자#양만두</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
 :root{
@@ -95,10 +95,20 @@ body{background:radial-gradient(1200px 600px at 50% -200px,#121a3e,transparent),
 /* 제목: 문파 그림에서 따온 글씨 이미지 */
 .logo .tlogo{height:34px;width:auto;display:block;filter:drop-shadow(0 0 6px rgba(79,182,255,.45))}
 .logo .tlogo{height:38px}
+
+.vault{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--soft);border:1px dashed #2c3866}
+.pwbox{font:700 20px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;background:var(--card);border-radius:10px;padding:8px 10px;user-select:all;overflow-wrap:anywhere}
+.lk{display:grid;grid-template-columns:52px 120px 140px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px;border-radius:12px;background:var(--soft)}
+.lk .ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;overflow:hidden;cursor:pointer;position:relative;border:0;padding:0}
+.lk .ico img{width:100%;height:100%;object-fit:cover}
+.lk .ico svg{width:20px;height:20px}
+.lk select,.lk input{min-height:38px;padding:6px 10px;font-size:13px;width:100%}
+.lk .acts{display:flex;gap:4px}
+@media (max-width:760px){.lk{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr)}.lk .url{grid-column:1 / -1}.lk .acts{grid-column:1 / -1;justify-content:flex-end}}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="in"><div class="logo"><img class="tlogo" src="title-logo.png" alt="비뢰도" width="291" height="80"><span>관리자</span></div><a class="back" href="./">← 연합 페이지</a></div></div>
+<div class="topbar"><div class="in"><div class="logo"><img class="tlogo" src="title-logo.png" alt="비뢰도" width="291" height="80"><span>관리자#양만두</span></div><a class="back" href="./">← 연합 페이지</a></div></div>
 <div class="wrap">
 
 <div class="card" id="login">
@@ -130,6 +140,19 @@ body{background:radial-gradient(1200px 600px at 50% -200px,#121a3e,transparent),
     </div>
     <p class="hint">문파마다 비밀번호를 만들어서 문주에게 전달하세요. 새로 만들면 예전 비밀번호는 바로 못 써요. 비밀번호는 서버에서 아무도 읽을 수 없어서, 여기 보이는 건 이 브라우저에 기억해 둔 것이에요.</p>
     <div class="keys" id="keys"></div>
+    <div class="vault" id="vault">
+      <div class="row"><b style="margin-right:auto">🔐 문주가 바꾼 비밀번호 보기 열쇠</b><span class="small" id="vStat"></span></div>
+      <p class="hint" style="margin-top:4px">열쇠를 만들어 두면, 문주가 비밀번호를 바꿀 때 새 비밀번호가 잠긴 채로 서버에 남고 <b>이 열쇠가 있는 브라우저에서만</b> 풀려서 보여요. 다른 기기에서 보려면 복구용 열쇠를 그 기기에 넣어 주세요.</p>
+      <div class="row" style="margin-top:8px"><button class="btn sm pri" id="vMake">열쇠 만들기</button><button class="btn sm" id="vCopy" hidden>복구용 열쇠 복사</button><button class="btn sm" id="vImpShow">복구용 열쇠 넣기</button></div>
+      <div id="vImp" hidden style="margin-top:8px"><textarea id="vImpText" rows="3" style="width:100%;font:12px/1.4 ui-monospace,Consolas,monospace" placeholder="복사해 둔 복구용 열쇠를 붙여 넣으세요"></textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn sm pri" id="vImpGo">넣기</button></div></div>
+      <p class="hint" id="vMsg" style="margin-top:6px"></p>
+    </div>
+  </div>
+  <div class="card">
+    <h2>📌 연합 채널 바로가기</h2>
+    <p class="hint">디스코드·오픈채팅 주소를 넣으면 연합 페이지에 바로가기 버튼이 생겨요. PC는 맨 위 오른쪽, 폰은 오른쪽 아래에 따라다니는 동그란 버튼으로 보여요. 아이콘 그림을 올리면 그 그림을 쓰고, 안 올리면 기본 아이콘을 써요. 최대 6개.</p>
+    <div id="lkList" style="display:grid;gap:8px;margin-top:10px"></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm" id="lkAdd">+ 바로가기 추가</button><span class="small" id="lkMsg" style="margin-right:auto"></span><button class="btn sm pri" id="lkSave">바로가기 저장</button></div>
   </div>
   <div class="card">
     <h2>문파 정원</h2>
@@ -237,6 +260,9 @@ function start(){ if(started) return; started=true;
   db.collection('allyMove').onSnapshot(s=>{ MOVES=s.docs.map(d=>Object.assign({id:d.id},d.data())); renderMoves(); });
   db.collection('allyFinal').doc('main').onSnapshot(s=>{ FINAL=s.exists?s.data():null; renderFin(); });
   renderKeys();
+  db.collection('allyKeyInfo').onSnapshot(s=>{ KINFO={}; s.docs.forEach(d=>KINFO[d.id]=d.data()); refreshPwView(); }, e=>console.warn(e));
+  db.collection('allyPub').doc('main').onSnapshot(async s=>{ PUB = s.exists ? (s.data().spki||null) : null; await loadPriv(); renderVault(); refreshPwView(); }, e=>console.warn(e));
+  db.collection('allyLinks').doc('main').onSnapshot(s=>{ if(LK_LOADED && document.activeElement && document.activeElement.closest && document.activeElement.closest('#lkList')) return; LK = s.exists && Array.isArray(s.data().items) ? s.data().items.map(x=>Object.assign({},x)) : []; LK_LOADED=true; renderLinks(); }, e=>console.warn(e));
   db.collection('allyNotice').doc('_ally').onSnapshot(s=>{ if(document.activeElement && document.activeElement.id==='naText') return; $('naText').value = s.exists ? (s.data().text||'') : ''; $('naT').textContent = s.exists && s.data().updated ? fmtT(s.data().updated)+' 저장' : ''; });
   db.collection('allyCfg').doc('main').onSnapshot(s=>{ const d=s.exists?s.data():{}; CFGA={session:d.session!=null?d.session:10, cap:d.cap!=null?d.cap:50};
     setGuilds(d.guilds); subRosters(); renderGuilds(); renderKeys(); renderRost(); renderMoves();
@@ -253,17 +279,102 @@ document.getElementById('capSave').addEventListener('click', async ()=>{ const v
 document.getElementById('sessSave').addEventListener('click', async ()=>{ const v=Math.max(0,Math.min(1440,Math.floor(+$('sessMin').value||0)));
   try{ await adminBatch(bt=>bt.set(db.collection('allyCfg').doc('main'), {session:v, cap:CFGA.cap, updated:FV.serverTimestamp()}, {merge:true})); toast(`로그인 유지 시간을 ${v?v+'분':'매번 입력'}으로 저장했어요`); }
   catch(err){ console.warn(err); toast('저장하지 못했어요 · 규칙 배포를 확인해 주세요'); } });
+
+/* ---------- 🔐 비밀번호 보기 열쇠 (RSA-OAEP: 공개 열쇠는 서버, 개인 열쇠는 이 브라우저) ---------- */
+let PUB=null, PRIV=null, PRIV_RAW=LS.get('ally-admin-privkey', null), PWVIEW={};
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
+async function loadPriv(){ PRIV=null; if(!PRIV_RAW) return; try{ PRIV=await crypto.subtle.importKey('pkcs8', unb64(PRIV_RAW), {name:'RSA-OAEP',hash:'SHA-256'}, false, ['decrypt']); }catch(e){ console.warn(e); PRIV=null; } }
+async function seal(text){ if(!PUB) return ''; try{ const k=await crypto.subtle.importKey('spki', unb64(PUB), {name:'RSA-OAEP',hash:'SHA-256'}, false, ['encrypt']); return b64(await crypto.subtle.encrypt({name:'RSA-OAEP'}, k, new TextEncoder().encode(text))); }catch(e){ console.warn(e); return ''; } }
+async function openBox(box){ if(!PRIV||!box) return null; try{ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'RSA-OAEP'}, PRIV, unb64(box)))); }catch(e){ return null; } }
+async function refreshPwView(){ const out={}; for(const g of G){ const k=KINFO[g.id]; if(k&&k.box){ const v=await openBox(k.box); if(v&&v.g===g.id) out[g.id]=v; } } PWVIEW=out; renderKeys(); }
+function renderVault(){
+  const has=!!PRIV, pub=!!PUB;
+  $('vStat').textContent = !pub ? '아직 열쇠가 없어요' : has ? '✅ 이 브라우저에 열쇠 있음' : '⚠️ 이 브라우저엔 열쇠가 없어요';
+  $('vStat').style.color = !pub ? 'var(--mut)' : has ? 'var(--ok)' : 'var(--wait)';
+  $('vMake').textContent = pub ? '열쇠 새로 만들기' : '열쇠 만들기';
+  $('vCopy').hidden = !has;
+}
+$('vMake').addEventListener('click', async e=>{ const b=e.currentTarget, m=$('vMsg');
+  if(PUB && b.dataset.arm!=='1'){ b.dataset.arm='1'; b.textContent='예전에 잠긴 건 못 풀어요 · 한 번 더'; setTimeout(()=>{ if(b.isConnected){ b.dataset.arm=''; renderVault(); } },3500); return; }
+  b.dataset.arm=''; m.textContent='만드는 중…'; m.style.color='';
+  try{ const kp=await crypto.subtle.generateKey({name:'RSA-OAEP', modulusLength:2048, publicExponent:new Uint8Array([1,0,1]), hash:'SHA-256'}, true, ['encrypt','decrypt']);
+    const spki=b64(await crypto.subtle.exportKey('spki', kp.publicKey)), pk=b64(await crypto.subtle.exportKey('pkcs8', kp.privateKey));
+    await adminBatch(bt=>bt.set(db.collection('allyPub').doc('main'), {spki, at:FV.serverTimestamp()}));
+    PRIV_RAW=pk; LS.set('ally-admin-privkey', pk); await loadPriv();
+    m.innerHTML='열쇠를 만들었어요. <b>복구용 열쇠 복사</b>를 눌러 메모장 등 안전한 곳에 보관해 두세요.'; m.style.color='var(--ok)'; renderVault(); refreshPwView();
+  }catch(err){ console.warn(err); m.textContent='만들지 못했어요 · 최신 firestore.rules를 배포했는지 확인해 주세요'; m.style.color='var(--no)'; renderVault(); }
+});
+$('vCopy').addEventListener('click', async ()=>{ try{ await navigator.clipboard.writeText(PRIV_RAW); toast('복구용 열쇠를 복사했어요 · 남에게 보여 주지 마세요'); }catch(e){ $('vImpShow').click(); $('vImpText').value=PRIV_RAW; $('vImpText').select(); toast('직접 복사해 주세요'); } });
+$('vImpShow').addEventListener('click', ()=>{ $('vImp').hidden=!$('vImp').hidden; });
+$('vImpGo').addEventListener('click', async ()=>{ const v=$('vImpText').value.replace(/[\s"']+/g,''), m=$('vMsg');
+  try{ const k=await crypto.subtle.importKey('pkcs8', unb64(v), {name:'RSA-OAEP',hash:'SHA-256'}, false, ['decrypt']);
+    // 서버의 공개 열쇠와 짝이 맞는지 확인
+    if(PUB){ const t='check'+Date.now(), c=await seal(t); const d=new TextDecoder().decode(await crypto.subtle.decrypt({name:'RSA-OAEP'}, k, unb64(c))); if(d!==t) throw 0; }
+    PRIV_RAW=v; LS.set('ally-admin-privkey', v); await loadPriv(); $('vImpText').value=''; $('vImp').hidden=true;
+    m.textContent='열쇠를 넣었어요 ✓'; m.style.color='var(--ok)'; renderVault(); refreshPwView();
+  }catch(e){ m.textContent='열쇠가 맞지 않아요. 지금 서버 열쇠와 짝인 복구용 열쇠를 넣어 주세요.'; m.style.color='var(--no)'; }
+});
+
+/* ---------- 📌 연합 채널 바로가기 ---------- */
+const CHK = {discord:{bg:'#5865F2',fg:'#fff',name:'디스코드'}, kakao:{bg:'#FEE500',fg:'#191919',name:'오픈채팅'}, link:{bg:'#4fb6ff',fg:'#03162a',name:'바로가기'}};
+const CHSVG = {
+  discord:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
+  kakao:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.6 21l4-2.5c.8.1 1.6.2 2.4.2 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'};
+let LK=[], LK_LOADED=false;
+function renderLinks(){
+  $('lkList').innerHTML = LK.length ? LK.map((x,i)=>{ const k=CHK[x.kind]?x.kind:'link';
+    return `<div class="lk" data-i="${i}">
+      <label class="ico" style="background:${CHK[k].bg};color:${CHK[k].fg}" title="아이콘 그림 올리기">${x.icon?`<img src="${x.icon}" alt="">`:CHSVG[k]}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-f="icon" hidden></label>
+      <select data-f="kind" aria-label="종류">${Object.entries(CHK).map(([v,o])=>`<option value="${v}" ${v===k?'selected':''}>${o.name}</option>`).join('')}</select>
+      <input type="text" data-f="name" maxlength="20" value="${esc(x.name||'')}" placeholder="버튼 이름" aria-label="버튼 이름">
+      <input type="url" class="url" data-f="url" maxlength="300" value="${esc(x.url||'')}" placeholder="https://..." aria-label="주소">
+      <div class="acts">${x.icon?'<button class="btn sm" data-a="noicon" title="기본 아이콘으로">기본 아이콘</button>':''}<button class="btn sm" data-a="up" ${i?'':'disabled'} aria-label="위로">↑</button><button class="btn sm danger" data-a="del">삭제</button></div></div>`; }).join('')
+    : '<div class="small" style="padding:10px;text-align:center;background:var(--soft);border-radius:12px">아직 바로가기가 없어요. + 바로가기 추가를 눌러 주세요.</div>';
+  $('lkAdd').disabled = LK.length>=6;
+}
+const lkIdx = el => +el.closest('.lk').dataset.i;
+$('lkAdd').addEventListener('click', ()=>{ if(LK.length>=6) return; const used=new Set(LK.map(x=>x.kind)); const kind=!used.has('discord')?'discord':!used.has('kakao')?'kakao':'link'; LK.push({kind, name:CHK[kind].name, url:'', icon:''}); renderLinks(); });
+$('lkList').addEventListener('input', e=>{ const f=e.target.dataset.f; if(!f||f==='icon') return; const i=lkIdx(e.target); LK[i][f]=e.target.value; if(f==='kind'){ if(!LK[i].name || Object.values(CHK).some(o=>o.name===LK[i].name)) LK[i].name=CHK[e.target.value].name; renderLinks(); } });
+$('lkList').addEventListener('change', e=>{ if(e.target.dataset.f!=='icon') return; const i=lkIdx(e.target), file=e.target.files&&e.target.files[0]; if(!file) return;
+  const img=new Image(), url=URL.createObjectURL(file);
+  img.onload=()=>{ const S=96, c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d'); const r=Math.max(S/img.width,S/img.height), w=img.width*r, h=img.height*r; x.drawImage(img,(S-w)/2,(S-h)/2,w,h); URL.revokeObjectURL(url);
+    let d=c.toDataURL('image/webp',.85); if(!/^data:image\/webp/.test(d)) d=c.toDataURL('image/png'); LK[i].icon=d; renderLinks(); };
+  img.onerror=()=>toast('그림을 읽지 못했어요'); img.src=url; });
+$('lkList').addEventListener('click', e=>{ const b=e.target.closest('button[data-a]'); if(!b) return; const i=lkIdx(b);
+  if(b.dataset.a==='del') LK.splice(i,1);
+  if(b.dataset.a==='up' && i>0) [LK[i-1],LK[i]]=[LK[i],LK[i-1]];
+  if(b.dataset.a==='noicon') LK[i].icon='';
+  renderLinks(); });
+$('lkSave').addEventListener('click', async ()=>{ const m=$('lkMsg');
+  const items=LK.map(x=>({kind:CHK[x.kind]?x.kind:'link', name:String(x.name||'').trim().slice(0,20)||CHK[x.kind||'link'].name, url:String(x.url||'').trim(), icon:x.icon||''}));
+  const bad=items.find(x=>!/^https?:\/\/\S+$/i.test(x.url)); if(bad){ m.textContent=`"${bad.name}" 주소를 https://로 시작하게 넣어 주세요`; m.style.color='var(--no)'; return; }
+  try{ await adminBatch(bt=>bt.set(db.collection('allyLinks').doc('main'), {items, updated:FV.serverTimestamp()})); m.textContent='저장했어요 ✓ 연합 페이지에 바로 보여요'; m.style.color='var(--ok)'; }
+  catch(err){ console.warn(err); m.textContent='저장하지 못했어요 · 최신 firestore.rules를 배포했는지 확인해 주세요'; m.style.color='var(--no)'; }
+});
+
+let KINFO={};
 const genPw = () => { const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const a=new Uint32Array(6); crypto.getRandomValues(a); return [...a].map(x=>ch[x%ch.length]).join(''); };
+function curPw(g){ const p=PWS[g], v=PWVIEW[g], k=KINFO[g], kt=k&&k.at&&k.at.toDate?+k.at.toDate():0;
+  if(v && (!p || !p.ts || v.t >= p.ts - 5000)) return {pw:v.pw, when:k&&k.at?fmtT(k.at):'', by:(k&&k.byg)?(k.by||'문주'):'', src:'box'};
+  if(k && k.byg && kt && (!p || !p.ts || kt > p.ts + 5000)) return {pw:null, when:fmtT(k.at), by:k.by||'문주', src:'leader', old:p&&p.pw};
+  if(p) return {pw:p.pw, when:p.at, by:'', src:'local'};
+  return null; }
 function renderKeys(){
-  $('keys').innerHTML = G.map(g=>{ const p=PWS[g.id]; return `<div style="${gs(g.id)}"><b>${esc(g.name)}</b>
-    <div class="pw${p?'':' none'}">${p?esc(p.pw):'아직 만들지 않았어요 (또는 다른 기기에서 만듦)'}</div>
-    ${p?`<span class="small">${esc(p.at)} 만듦</span>`:''}
-    <div class="row"><button class="btn sm pri" data-gen="${g.id}">${p?'자동으로 새로 만들기':'자동으로 만들기'}</button>${p?`<button class="btn sm" data-copy="${g.id}">문주에게 보낼 글 복사</button>`:''}</div>
+  $('keys').innerHTML = G.map(g=>{ const c=curPw(g.id);
+    let body;
+    if(!c) body=`<div class="pw none">아직 만들지 않았어요 (또는 다른 기기에서 만듦)</div>`;
+    else if(c.pw) body=`<div class="pw">${esc(c.pw)}</div><span class="small">${esc(c.when)} ${c.by?`<b style="color:var(--wait)">${esc(c.by)}이(가) 바꿈</b>`:'만듦'}</span>`;
+    else body=`<div class="pw none" style="color:var(--wait)">🔑 ${esc(c.when)}에 ${esc(c.by)}이(가) 직접 바꿨어요.<br>${PUB?(PRIV?'잠긴 비밀번호를 풀지 못했어요.':'이 브라우저에 열쇠가 없어서 못 봐요. 아래에서 복구용 열쇠를 넣어 주세요.'):'아래 🔐 열쇠를 만들어 두면 다음부터는 바뀐 비밀번호가 보여요.'}${c.old?`<br><span style="opacity:.75">예전 비밀번호(${esc(c.old)})는 이제 안 돼요.</span>`:''}</div>`;
+    return `<div style="${gs(g.id)}"><b>${esc(g.name)}</b>${body}
+    <div class="row"><button class="btn sm pri" data-gen="${g.id}">${c?'자동으로 새로 만들기':'자동으로 만들기'}</button>${c&&c.pw?`<button class="btn sm" data-copy="${g.id}">문주에게 보낼 글 복사</button>`:''}</div>
     <div class="row"><input type="text" data-man="${g.id}" maxlength="20" placeholder="직접 정하기 (4~20자)" style="flex:1;min-width:0;min-height:34px;padding:5px 10px;font-size:13px" aria-label="${g.id} 비밀번호 직접 정하기"><button class="btn sm" data-set="${g.id}">정하기</button></div></div>`; }).join('');
 }
 async function setPw(g, pw){
-  try{ await adminBatch(bt=>bt.set(db.collection('allyKeys').doc(g), {pw, at:FV.serverTimestamp()}));
-    const d=new Date(); PWS[g]={pw, at:`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}; LS.set('ally-guild-pws',PWS); renderKeys(); toast(`${nm(g)} 비밀번호를 정했어요`); }
+  const box = await seal(JSON.stringify({g, pw, t:Date.now()}));
+  try{ await adminBatch(bt=>{ bt.set(db.collection('allyKeys').doc(g), {pw, at:FV.serverTimestamp()}); bt.set(db.collection('allyKeyInfo').doc(g), Object.assign({at:FV.serverTimestamp(), by:'관리자#양만두'}, box?{box}:{})); });
+    const d=new Date(); PWS[g]={ts:Date.now(), pw, at:`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}; LS.set('ally-guild-pws',PWS); renderKeys(); toast(`${nm(g)} 비밀번호를 정했어요`); }
   catch(err){ console.warn(err); toast('정하지 못했어요 · 관리자 키나 규칙 배포를 확인해 주세요'); }
 }
 $('keys').addEventListener('click', async e=>{
@@ -278,7 +389,7 @@ $('keys').addEventListener('click', async e=>{
     await setPw(g, v);
   }
   if(b.dataset.copy){ const g=b.dataset.copy, url=new URL('./#reg', location.href).href;
-    const txt=`[비뢰도] ${nm(g)} 문주님, 문파원 명단 등록 부탁드려요.\n① ${url} 접속 → ① 문파원 등록\n② 게임 집계표 붙여넣기 → 닉네임 읽기\n③ 비밀번호 ${PWS[g].pw} 넣고 들어가서 명단 올리기`;
+    const txt=`[비뢰도] ${nm(g)} 문주님, 문파원 명단 등록 부탁드려요.\n① ${url} 접속 → ① 문파원 등록\n② 게임 집계표 붙여넣기 → 닉네임 읽기\n③ 비밀번호 ${(curPw(g)||{}).pw||''} 넣고 들어가서 명단 올리기`;
     try{ await navigator.clipboard.writeText(txt); toast('복사했어요'); }catch(err){ prompt('복사해서 보내세요', txt); }
   }
 });
@@ -289,7 +400,7 @@ function renderRost(){
 }
 $('rost').addEventListener('click', async e=>{ const b=e.target.closest('[data-clear]'); if(!b) return;
   if(b.dataset.arm!=='1'){ b.dataset.arm='1'; b.textContent='정말 비울까요? 한 번 더'; setTimeout(()=>{ if(b.isConnected){ b.dataset.arm=''; b.textContent='명단 비우기'; } },3500); return; }
-  try{ await adminBatch(bt=>bt.set(db.collection('allyRoster').doc(b.dataset.clear), {names:[], staff:[], updated:FV.serverTimestamp(), by:'관리자'})); toast('명단을 비웠어요'); }catch(err){ toast('비우지 못했어요'); }
+  try{ await adminBatch(bt=>bt.set(db.collection('allyRoster').doc(b.dataset.clear), {names:[], staff:[], updated:FV.serverTimestamp(), by:'관리자#양만두'})); toast('명단을 비웠어요'); }catch(err){ toast('비우지 못했어요'); }
 });
 function renderMoves(){
   const order={wait:0,ok:1,done:2,no:3};
@@ -308,10 +419,10 @@ $('mv').addEventListener('click', async e=>{
   const b = e.target.closest('button'); if(!b) return;
   if(b.dataset.st){ const x = MOVES.find(m=>m.id===b.dataset.id); if(!x || x.status===b.dataset.st) return; const to = b.dataset.st;
     const run = withBy => adminBatch(bt=>{
-        bt.update(db.collection('allyMove').doc(x.id), Object.assign({status:to, updated:FV.serverTimestamp()}, withBy?{by:'연합 관리자'}:{}));
+        bt.update(db.collection('allyMove').doc(x.id), Object.assign({status:to, updated:FV.serverTimestamp()}, withBy?{by:'관리자#양만두'}:{}));
         if(to==='done'){   // 명단에서도 옮기기
-          bt.set(db.collection('allyRoster').doc(x.from), {names:FV.arrayRemove(x.name), staff:FV.arrayRemove(x.name), updated:FV.serverTimestamp(), by:'관리자(이동 완료)'}, {merge:true});
-          bt.set(db.collection('allyRoster').doc(x.to), {names:FV.arrayUnion(x.name), updated:FV.serverTimestamp(), by:'관리자(이동 완료)'}, {merge:true});
+          bt.set(db.collection('allyRoster').doc(x.from), {names:FV.arrayRemove(x.name), staff:FV.arrayRemove(x.name), updated:FV.serverTimestamp(), by:'관리자#양만두(이동 완료)'}, {merge:true});
+          bt.set(db.collection('allyRoster').doc(x.to), {names:FV.arrayUnion(x.name), updated:FV.serverTimestamp(), by:'관리자#양만두(이동 완료)'}, {merge:true});
         }
       });
     try{ await run(true); toast(`${x.name} · ${ST[to][0]}${to==='done'?' · 명단도 옮겼어요':''}`); }
@@ -338,7 +449,7 @@ $('tdAdd').addEventListener('click', async e=>{
     if(!['비뢰도','비뢰검','비호'].every(id=>GC[id])){ m.textContent='테스트 데이터는 비뢰도·비뢰검·비호가 있어야 넣을 수 있어요'; b.disabled=false; return; }
     const R = {'비뢰도':tRoster('비뢰도',48,4), '비뢰검':tRoster('비뢰검',44,3), '비호':tRoster('비호',38,3)};
     G.forEach(g=>{ if(!R[g.id]) R[g.id]=tRoster(g.id,30,2); });
-    await adminBatch(bt=>G.forEach(g=>bt.set(db.collection('allyRoster').doc(g.id), {names:R[g.id].names, staff:R[g.id].staff, updated:FV.serverTimestamp(), by:'관리자(테스트)'})));
+    await adminBatch(bt=>G.forEach(g=>bt.set(db.collection('allyRoster').doc(g.id), {names:R[g.id].names, staff:R[g.id].staff, updated:FV.serverTimestamp(), by:'관리자#양만두(테스트)'})));
     const uid = firebase.auth().currentUser.uid;
     // [이름, 지금 문파, 옮길 문파, 전투력, 메모]
     const P = [
@@ -371,7 +482,7 @@ $('tdDel').addEventListener('click', async e=>{
     await adminBatch(bt=>{
       MOVES.filter(x=>x.id.endsWith(T_SUF)).forEach(x=>bt.delete(db.collection('allyMove').doc(x.id)));
       G.forEach(g=>{ const r=ROSTER[g.id]||{}, keep=(r.names||[]).filter(n=>!n.endsWith(T_SUF)), ks=(r.staff||[]).filter(n=>!n.endsWith(T_SUF));
-        bt.set(db.collection('allyRoster').doc(g.id), {names:keep, staff:ks, updated:FV.serverTimestamp(), by:'관리자(테스트 지움)'}); });
+        bt.set(db.collection('allyRoster').doc(g.id), {names:keep, staff:ks, updated:FV.serverTimestamp(), by:'관리자#양만두(테스트 지움)'}); });
     });
     m.textContent='지웠어요 ✓'; toast('테스트 데이터를 지웠어요');
   }catch(err){ console.warn(err); m.textContent='지우지 못했어요'; }
@@ -379,7 +490,7 @@ $('tdDel').addEventListener('click', async e=>{
 });
 /* ---- 연합 공지 ---- */
 $('naSave').addEventListener('click', async ()=>{ const t=$('naText').value.slice(0,2000);
-  try{ await adminBatch(bt=>{ bt.set(db.collection('allyNotice').doc('_ally'), {text:t, updated:FV.serverTimestamp(), by:'연합 관리자'}); bt.set(db.collection('allyNoticeLog').doc(), {nid:'_ally', text:t, by:'연합 관리자', at:FV.serverTimestamp()}); }); toast('연합 공지를 저장했어요'); $('naText').blur(); }
+  try{ await adminBatch(bt=>{ bt.set(db.collection('allyNotice').doc('_ally'), {text:t, updated:FV.serverTimestamp(), by:'관리자#양만두'}); bt.set(db.collection('allyNoticeLog').doc(), {nid:'_ally', text:t, by:'관리자#양만두', at:FV.serverTimestamp()}); }); toast('연합 공지를 저장했어요'); $('naText').blur(); }
   catch(err){ console.warn(err); toast('저장하지 못했어요 · 최신 firestore.rules를 배포했는지 확인해 주세요'); } });
 
 /* ---- 문파 목록 (추가·이름 변경·색·삭제) ---- */
@@ -426,8 +537,8 @@ $('finApply').addEventListener('click', async e=>{ const b=e.currentTarget; if(!
   if(!arm(b,'세 문파 명단이 바뀌어요 · 한 번 더','명단에 반영')) return;
   try{ await adminBatch(bt=>{
       G.forEach(g=>{ const nm=(FINAL.names||{})[g.id]||[], old=new Set(((ROSTER[g.id]||{}).staff)||[]);
-        bt.set(db.collection('allyRoster').doc(g.id), {names:nm, staff:nm.filter(n=>old.has(n)), updated:FV.serverTimestamp(), by:'관리자(이동 확정 반영)'}); });
-      MOVES.filter(x=>x.status==='ok').forEach(x=>bt.update(db.collection('allyMove').doc(x.id), {status:'done', updated:FV.serverTimestamp(), by:'연합 관리자'}));
+        bt.set(db.collection('allyRoster').doc(g.id), {names:nm, staff:nm.filter(n=>old.has(n)), updated:FV.serverTimestamp(), by:'관리자#양만두(이동 확정 반영)'}); });
+      MOVES.filter(x=>x.status==='ok').forEach(x=>bt.update(db.collection('allyMove').doc(x.id), {status:'done', updated:FV.serverTimestamp(), by:'관리자#양만두'}));
       bt.set(db.collection('allyFinal').doc('main'), Object.assign({}, FINAL, {applied:true, at:FV.serverTimestamp()}));
     }); toast('명단에 반영했어요'); }
   catch(err){ console.warn(err); toast('반영하지 못했어요 · 규칙 배포를 확인해 주세요'); }
